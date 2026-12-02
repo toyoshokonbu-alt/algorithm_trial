@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アルゴリズムはじめの一歩 ― 流れ図とトレース</title>
+<style>
+:root{
+  --bg:#fbf7f0; --card:#ffffff; --ink:#2a2622; --sub:#6b635a; --line:#ddd3c4;
+  --accent:#c8701e; --accent-soft:#fbe9d4; --blue:#2c64a8; --blue-soft:#e8f0fb;
+  --hl:#ffe6a3; --ok:#2f8a57; --ok-soft:#e3f4ea; --ng:#cc3d3d; --ng-soft:#fbe6e6;
+  --fs:16px;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"BIZ UDPGothic","BIZ UDゴシック","Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;line-height:1.75}
+body.big{--fs:20px}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+header h1{font-size:1.05rem;margin:0;flex:1;min-width:220px}
+header h1 small{color:var(--sub);font-weight:normal;margin-left:8px;font-size:.8rem}
+.hbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.85rem}
+.hbtn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.wrap{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 52px)}
+nav{border-right:1px solid var(--line);background:#fff;padding:12px 8px;position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto}
+nav button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:.92rem;color:var(--ink)}
+nav button:hover{background:var(--accent-soft)}
+nav button.cur{background:var(--accent);color:#fff}
+nav button .no{display:inline-block;min-width:1.6em;text-align:center;font-weight:bold}
+nav button .done{margin-left:auto;color:var(--ok)}
+nav button.cur .done{color:#fff}
+nav .sep{font-size:.75rem;color:var(--sub);padding:12px 10px 4px}
+main{padding:24px clamp(16px,4vw,48px) 80px;max-width:1150px}
+section.ch{display:none}
+section.ch.cur{display:block}
+h2{font-size:1.6rem;margin:.2em 0 .3em;border-bottom:4px solid var(--accent);display:inline-block;padding-bottom:2px}
+h3{font-size:1.2rem;margin:1.6em 0 .5em;padding-left:10px;border-left:6px solid var(--accent)}
+h4{margin:1.2em 0 .4em}
+.lead{color:var(--sub);margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+.point{background:var(--accent-soft);border-radius:12px;padding:12px 18px;margin:14px 0}
+.point b.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;padding:0 8px;margin-right:6px;font-size:.85rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+code,.mono{font-family:"BIZ UDGothic","Consolas","Menlo",monospace;background:#f3efe8;border-radius:4px;padding:0 4px}
+.big-arrow{font-size:1.4rem;font-weight:bold;color:var(--accent)}
+table.std{border-collapse:collapse;width:100%;margin:8px 0;background:#fff}
+table.std th,table.std td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.std th{background:#f6efe4;text-align:left}
+button.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;margin:2px}
+button.btn:hover{background:#f6efe4}
+button.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.btn.primary:hover{filter:brightness(1.07)}
+button.btn:disabled{opacity:.45;cursor:default}
+.nextbar{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:16px;border-top:1px dashed var(--line);gap:10px;flex-wrap:wrap}
+
+/* check */
+.tnote{display:block;background:var(--ok-soft);border-left:6px solid var(--ok);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:.95rem}
+.tnote::before{content:"✅ チェック";display:block;font-weight:bold;color:var(--ok);margin-bottom:4px}
+#ch-home .tnote::before{content:"ℹ️ この教材について"}
+.tnote ul{margin:.3em 0;padding-left:1.3em}
+
+/* flowchart */
+svg.fc{display:block;max-width:100%;height:auto}
+.fc .sh{fill:#fff;stroke:#333;stroke-width:1.4}
+.fc .sh.cur{fill:var(--hl);stroke:var(--accent);stroke-width:3}
+.fc text{font-size:12.5px;fill:#222;font-family:inherit}
+.fc .num{font-size:14px;fill:#555}
+.fc .yn{font-size:11px;fill:#555}
+.fc .ln{fill:none;stroke:#333;stroke-width:1.4}
+
+/* simulator */
+.sim{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+.sim-title{font-weight:bold;margin-bottom:6px}
+.sim-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.sim-ctl label{font-size:.9rem;margin-right:6px}
+.sim-ctl input{font:inherit;width:9em;padding:3px 6px;border:1px solid var(--line);border-radius:6px}
+.sim-ctl input.wide{width:14em}
+.sim-grid{display:grid;grid-template-columns:minmax(230px,auto) 1fr;gap:16px;align-items:start}
+.sim-msg{background:#fff8e6;border:2px solid var(--hl);border-radius:10px;padding:10px 14px;min-height:3.2em;margin-bottom:10px}
+.sim-msg .stepno{font-size:1.3rem;font-weight:bold;color:var(--accent);margin-right:6px}
+.sim-msg .jump{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;padding:0 8px;margin-left:6px;font-size:.9rem}
+.boxes{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 10px}
+.vbox{text-align:center}
+.vbox .v{width:74px;height:54px;border:3px solid #555;border-top-width:3px;border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:bold;background:#fff;transition:background .3s}
+.vbox .v.flash{background:var(--hl);animation:pop .45s}
+.vbox .k{font-size:.9rem;color:var(--sub)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
+.outline{font-size:.95rem;margin:4px 0 8px}
+.outline b{color:var(--blue)}
+table.trace{border-collapse:collapse;background:#fff;font-size:.95rem}
+table.trace th,table.trace td{border:1px solid #999;padding:3px 10px;text-align:center;min-width:3.2em;height:1.9em}
+table.trace th{background:#f2ede4;font-weight:normal}
+table.trace td.hl{background:#e9e3d6;font-weight:bold}
+table.trace td.jp{color:var(--accent);font-size:.85rem;min-width:3em}
+table.trace tr.now td{border-top:2px solid var(--accent);border-bottom:2px solid var(--accent)}
+table.trace tr.now td.sn{background:var(--accent);color:#fff}
+.tablewrap{overflow:auto;max-height:520px}
+.legend{font-size:.8rem;color:var(--sub);margin:4px 0}
+.legend .sw{display:inline-block;width:1.2em;height:1em;background:#e9e3d6;border:1px solid #999;vertical-align:middle;margin:0 2px}
+
+/* practice */
+table.trace input{width:3.6em;font:inherit;text-align:center;border:1px solid #bbb;border-radius:4px;padding:1px}
+table.trace input.ok{background:var(--ok-soft);border-color:var(--ok)}
+table.trace input.ng{background:var(--ng-soft);border-color:var(--ng)}
+.ans{font:inherit;width:6em;padding:3px 6px;border:1px solid var(--line);border-radius:6px}
+.result{margin-top:8px;font-weight:bold}
+.result.ok{color:var(--ok)} .result.ng{color:var(--ng)}
+
+/* order game */
+.order{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.order .pool button,.order .mine li{display:block;width:100%;text-align:left;font:inherit;padding:8px 12px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.order .pool button:hover{background:var(--accent-soft)}
+.order ol{padding-left:1.6em;margin:0}
+.order .mine li{cursor:default;list-style-position:outside}
+.order .mine li.ok{background:var(--ok-soft);border-color:var(--ok)}
+.order .mine li.ng{background:var(--ng-soft);border-color:var(--ng)}
+
+/* mcq */
+.mcq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.mcq .q{font-weight:bold;margin-bottom:6px}
+.mcq .opts button{font:inherit;margin:4px 6px 4px 0;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.mcq .opts button.ok{background:var(--ok-soft);border-color:var(--ok)}
+.mcq .opts button.ng{background:var(--ng-soft);border-color:var(--ng)}
+.mcq .exp{margin-top:6px;font-size:.92rem;color:var(--sub)}
+
+/* symbol table */
+.symtbl td svg{display:block;margin:auto}
+.symtbl td{vertical-align:middle}
+
+/* assign machine */
+.machine .ops button{font-family:"BIZ UDGothic",monospace}
+.log{max-height:260px;overflow:auto}
+
+.hidden{display:none}
+.kbd{display:inline-block;border:1px solid #bbb;border-bottom-width:3px;border-radius:6px;padding:0 6px;font-size:.85em;background:#fff}
+@media (max-width:820px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static;height:auto;display:flex;overflow-x:auto;gap:4px;border-right:0;border-bottom:1px solid var(--line)}
+  nav button{white-space:nowrap;width:auto}
+  nav .sep{display:none!important}
+  .sim-grid{grid-template-columns:1fr}
+  .order{grid-template-columns:1fr}
+}
+@media print{
+  header,nav,.nextbar,.sim-ctl{display:none}
+  .wrap{display:block}
+  section.ch{display:block!important;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍛 アルゴリズムはじめの一歩<small>流れ図の読み方とトレース</small></h1>
+  <button class="hbtn" id="btnBig" title="投影用に文字を大きくします">文字 大</button>
+</header>
+<div class="wrap">
+<nav id="nav"></nav>
+<main id="main">
+
+<!-- ===================== はじめに ===================== -->
+<section class="ch" id="ch-home" data-title="はじめに" data-no="★">
+  <h2>はじめに</h2>
+  <p class="lead">この教材では、<b>流れ図（フローチャート）を読み、トレース表を書いて、変数の値の変化を追えるようになる</b>ことをめざします。</p>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">🎯 できるようになること</h4>
+      <ul>
+        <li>流れ図の記号の意味がわかる</li>
+        <li>「20 → c」のような<b>代入</b>が読める</li>
+        <li>順次・選択・繰り返しの<b>3つの基本構造</b>がわかる</li>
+        <li><b>トレース表</b>を書いて、出力される値を答えられる</li>
+        <li>最大値・最小値・合計を求める流れ図が読める</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">🧭 各章の進め方</h4>
+      <ol>
+        <li><b>説明</b>を読む</li>
+        <li><b>例題</b>で「1ステップ進む ▶」を押して、1つずつ動きを確かめる（押す前に「次はどうなる？」と予想する）</li>
+        <li><b>✅ チェック</b>で、まちがえやすいところを確認する</li>
+        <li><b>練習問題</b>を解く（トレース表は矢印キーでマスを移動できます）</li>
+      </ol>
+    </div>
+  </div>
+  <div class="tnote">
+    <ul>
+      <li>授業で投影するときは、右上の「文字 大」を押すと教室の後ろからでも読みやすくなります。</li>
+      <li>ネット接続は不要です。このHTMLファイル1つで動きます（進み具合はブラウザに保存されます）。</li>
+      <li>授業をする先生は、メニューのいちばん下の<b>「先生向けガイド」</b>から読んでください。最初の「5分で思い出す 4つのルール」だけで、この教材の範囲は教えられます。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 0 カレー ===================== -->
+<section class="ch" id="ch-curry" data-title="カレーで考えよう" data-no="0">
+  <h2>0　カレーで考えるアルゴリズム</h2>
+  <p class="lead">アルゴリズムって何？ まずはおいしいカレーの作り方から考えてみよう。</p>
+
+  <h3>① 手順を正しい順番に並べよう</h3>
+  <p>カレーを作る手順がバラバラになってしまいました。上から順にクリックして、正しい順番に並べよう。</p>
+  <div id="orderGame"></div>
+
+  <h3>② コンピュータは「適量」がわからない</h3>
+  <p>料理のレシピには、こんな言葉がよく出てきます。</p>
+  <div class="grid3">
+    <div class="card">「塩を<b>少々</b>」</div>
+    <div class="card">「水を<b>適量</b>」</div>
+    <div class="card">「<b>いい感じになるまで</b>煮込む」</div>
+  </div>
+  <p>人間なら何となくできますが、<b>コンピュータは「少々」や「いい感じ」がわかりません</b>。人によって量も変わってしまいます。</p>
+  <div class="point"><b class="tag">ポイント</b><b>アルゴリズム</b>とは、問題を解決するための<b>具体的な処理手順や計算方法</b>のこと。「誰がやっても同じ結果」になるように、あいまいさをなくして書く。</div>
+
+  <h3>③ カレーの中にある「3つの形」</h3>
+  <div class="grid3">
+    <div class="card"><h4 style="margin-top:0">➡️ 順番に進む</h4>切る → 炒める → 煮込む<br>上から順番に1つずつ行う。<br><b>＝ 順次構造</b></div>
+    <div class="card"><h4 style="margin-top:0">🔀 条件で分かれる</h4>辛いのが好き？<br>YES → 辛口のルウ／NO → 甘口のルウ<br><b>＝ 選択構造</b></div>
+    <div class="card"><h4 style="margin-top:0">🔁 くり返す</h4>じゃがいもが残っている間、1個ずつ切る。<br><b>＝ 繰り返し構造</b></div>
+  </div>
+
+  <h3>④ 例題：カレーを流れ図にして動かそう</h3>
+  <p>じゃがいもの残りの数を <b>いも</b> という箱（変数）に入れて数えます。「辛さ」は1〜5で入力します。「1ステップ進む ▶」を押して、流れ図のどこを実行しているか、箱の中身がどう変わるかを見てみよう。</p>
+  <div data-sim="curry" data-edit="1"></div>
+  <div class="point"><b class="tag">気づいた？</b>右の表は、1ステップごとに箱の中身を書き出したものです。これを<b>トレース表</b>といいます。この教材のゴールは、この表を自分で書けるようになることです。</div>
+  <div class="tnote">
+    <ul>
+      <li>「辛さ」を 4 → 2 に変えて「最初から」を押すと、通る道（⑦か⑧か）が変わる。</li>
+      <li>いもが 0 になると⑤へ進むのは、ループの条件「いも ≠ 0 の間」を満たさなくなったから（くわしくは6章）。</li>
+      <li>実際の料理は「ご飯を炊きながら煮込む」ように同時に進めるが、流れ図は<b>1度に1つずつ</b>しか進まない。</li>
+    </ul>
+  </div>
+
+  <h3>練習問題</h3>
+  <div id="mcqAmb"></div>
+  <div id="mcqCurry"></div>
+</section>
+
+<!-- ===================== 1 記号 ===================== -->
+<section class="ch" id="ch-sym" data-title="アルゴリズムと流れ図の記号" data-no="1">
+  <h2>1　アルゴリズムと流れ図の記号</h2>
+  <h3>ことばを整理しよう</h3>
+  <table class="std">
+    <tr><th style="width:12em">ことば</th><th>意味</th></tr>
+    <tr><td><b>アルゴリズム</b></td><td>問題を解決するための具体的な処理手順や計算方法（カレーの作り方のようなもの）</td></tr>
+    <tr><td><b>プログラム</b></td><td>コンピュータに特定の作業をさせるための命令を記述したもの</td></tr>
+    <tr><td><b>プログラム言語</b></td><td>コンピュータに命令を伝えるための言語</td></tr>
+    <tr><td><b>プログラミング</b></td><td>プログラム言語で、プログラムを記述すること</td></tr>
+    <tr><td><b>流れ図<br>（フローチャート）</b></td><td>決められた記号を線や矢印で結び、処理の流れや手順を目で見てわかるように表した図</td></tr>
+  </table>
+  <h3>流れ図で使うおもな記号</h3>
+  <table class="std symtbl" id="symTable"></table>
+  <div class="point"><b class="tag">読み方のコツ</b>流れ図は<b>上から下へ</b>読みます。矢印がないところは「上から下」。ひし形（判断）で道が分かれ、ループ始端とループ終端ではさまれた部分をくり返します。</div>
+  <div class="tnote">
+    <ul>
+      <li><b>データ（平行四辺形）</b>は入力・出力、<b>処理（長方形）</b>は計算・代入。形がにているので注意。</li>
+      <li><b>ループ始端</b>は上の角が欠け、<b>ループ終端</b>は下の角が欠ける。条件が書いてあるのは始端。</li>
+      <li><b>準備（六角形）</b>は「0 → 最大」のように、最初に値を入れておくときに使う。</li>
+    </ul>
+  </div>
+  <h3>練習問題：記号クイズ</h3>
+  <div id="symQuiz"></div>
+</section>
+
+<!-- ===================== 2 変数 ===================== -->
+<section class="ch" id="ch-var" data-title="変数・定数・代入" data-no="2">
+  <h2>2　変数・定数・代入</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">📦 変数</h4>
+      プログラムの中で値を入れておく<b>箱</b>。箱には名前（c、合計 など）をつける。<br>
+      中身はいつでも見られて、<b>何度でも入れかえられる</b>。
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">🔒 定数</h4>
+      特定の値を入れておく箱。いつでも見られるが、<b>一度決めたら変えられない</b>。<br>うっかり値を変えてしまうミスを防げる。
+    </div>
+  </div>
+  <h3>代入 ―「→」の読み方</h3>
+  <p>変数に値を入れることを<b>代入</b>といいます。流れ図では <b>矢印「→」</b> で表します。</p>
+  <div class="card" style="text-align:center;font-size:1.15rem">
+    <span class="mono" style="font-size:1.4rem">c + d → e</span><br>
+    ① まず <b>左側</b>（c + d）を計算する　<span class="big-arrow">→</span>　② 答えを <b>右側の箱</b>（e）に入れる
+  </div>
+  <div class="grid2">
+    <div class="point"><b class="tag">ルール1</b>矢印の<b>右側が「入れる先」</b>。左側は計算する式。</div>
+    <div class="point"><b class="tag">ルール2</b>新しい値を入れると<b>前の値は消える</b>（上書き）。</div>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0">「i − 1 → i」ってどういう意味？</h4>
+    数学の「=」だと「i = i − 1」はおかしな式ですが、流れ図の「→」は<b>等しい</b>という意味ではありません。<br>
+    「<b>いまの i から1を引いて、その答えを i に入れ直す</b>」＝ i を1減らす、という意味です。<br>
+    例：i に 3 が入っていたら、3 − 1 = 2 を計算して、i は 2 になる。
+  </div>
+  <h3>例題：代入マシンで試そう</h3>
+  <p>ボタンを押すと、その代入を実行します。下の記録（これもトレース表です）も見てみよう。</p>
+  <div id="machine" class="card machine"></div>
+  <div class="tnote">
+    <ul>
+      <li>「b → a」は「<b>b の値を a に入れる</b>」。矢印の<b>先っぽが入れ物</b>。逆に読まないように。</li>
+      <li>「b → a」のあとも、b の中身は<b>そのまま残る</b>（代入はコピー）。マシンで確かめよう。</li>
+      <li>新しい値を入れると、前の値は<b>消える</b>（上書き）。</li>
+    </ul>
+  </div>
+  <h3>練習問題</h3>
+  <div id="varQuiz"></div>
+  <div data-prac="v1"></div>
+</section>
+
+<!-- ===================== 3 トレース ===================== -->
+<section class="ch" id="ch-trace" data-title="トレースとトレース表" data-no="3">
+  <h2>3　トレースとトレース表</h2>
+  <p><b>トレース</b>とは、アルゴリズムの流れにそって順番に命令を実行し、計算の途中や変数の中身を確かめることです。<br>
+  プログラムのまちがい（バグ）を見つけて直す作業（<b>デバッグ</b>）でも使われます。トレースの結果をまとめた表を<b>トレース表</b>といいます。</p>
+  <h3>トレース表の書き方（5つのきまり）</h3>
+  <table class="std">
+    <tr><th style="width:3em">1</th><td><b>1行 ＝ 流れ図の記号1つ分。</b>左はしに、実行した流れ図の番号（①②…）を書く。</td></tr>
+    <tr><th>2</th><td>その時点での<b>すべての変数の値</b>を書く。変わらない値も<b>書き写す</b>。まだ何も入っていない変数は空らん。</td></tr>
+    <tr><th>3</th><td>その行で<b>値が変わった変数</b>（判断やループでは<b>比べた変数</b>）に色をつける。</td></tr>
+    <tr><th>4</th><td>判断（ひし形）やループで次に進む場所が変わるときは、右はしに「<b>④へ</b>」のように行き先を書く。</td></tr>
+    <tr><th>5</th><td>ループを<b>抜けるとき</b>も、判定した行を1行書く（書き忘れが多い！）。</td></tr>
+  </table>
+  <h3>例題：順次構造のトレース</h3>
+  <p>「1ステップ進む ▶」で1行ずつ表ができていくのを確かめよう。</p>
+  <div data-sim="seq"></div>
+  <div class="tnote">
+    <ul>
+      <li>③の行で c と d の値をもう一度書くのは、<b>1行見ればその時点の箱の中身が全部わかる</b>ようにするため。</li>
+      <li>色をつけるのは、<b>その行で変わった値</b>（③なら e）。</li>
+    </ul>
+  </div>
+  <h3>練習問題</h3>
+  <div data-prac="t1"></div>
+</section>
+
+<!-- ===================== 4 順次 ===================== -->
+<section class="ch" id="ch-seq" data-title="順次構造" data-no="4">
+  <h2>4　順次構造</h2>
+  <p class="lead">上から順番に処理を実行する構造。いちばん基本の形です。</p>
+  <div class="point"><b class="tag">読み方</b>上の記号から下の記号へ、1つずつ順番に実行する。飛ばしたり戻ったりしない。</div>
+  <p>平行四辺形（データ）の「a を入力する」は、外から値を受け取って a に入れる処理です。</p>
+  <h3>例題：入力がある順次構造</h3>
+  <p>入力する値を変えて「最初から」を押すと、結果も変わります。</p>
+  <div data-sim="exSeq" data-edit="1"></div>
+  <div class="tnote">
+    <ul>
+      <li>同じ流れ図でも、<b>入力が変わると出力が変わる</b>。</li>
+      <li>「入力する」の行では、入力した値が入った変数に色をつける。</li>
+    </ul>
+  </div>
+  <h3>練習問題</h3>
+  <div data-prac="s1"></div>
+  <div id="mcqSeq"></div>
+</section>
+
+<!-- ===================== 5 選択 ===================== -->
+<section class="ch" id="ch-sel" data-title="選択構造" data-no="5">
+  <h2>5　選択構造</h2>
+  <p class="lead">条件によって、実行する処理を変える構造。ひし形（判断）で道が2つに分かれます。</p>
+  <div class="point"><b class="tag">読み方</b>ひし形の条件を満たせば <b>YES</b> の道、満たさなければ <b>NO</b> の道へ進む。通らなかった道の処理は<b>実行しない</b>。2つの道は下で1つに合流する。</div>
+  <div class="grid2">
+    <div class="card"><b>記号の読み方</b><br>
+      <span class="mono">&gt;</span> 大きい　<span class="mono">&lt;</span> 小さい<br>
+      <span class="mono">≧</span> 以上（等しいも含む）　<span class="mono">≦</span> 以下（等しいも含む）<br>
+      <span class="mono">=</span> 等しい　<span class="mono">≠</span> 等しくない
+    </div>
+    <div class="card"><b>注意！</b><br>「10 &gt; 10」は<b>満たさない（NO）</b>。<br>「10 ≧ 10」は<b>満たす（YES）</b>。<br>ちょうど同じ値のときに結果が変わります。</div>
+  </div>
+  <h3>例題：f &gt; 10 かどうかで分かれる</h3>
+  <p>f の初期値を 30 や 5 に変えて試そう。<b>f を 10 にすると</b>どうなるかな？</p>
+  <div data-sim="sel" data-edit="1"></div>
+  <div class="tnote">
+    <ul>
+      <li>判断の行には、右はしに「②へ」「③へ」と<b>行き先</b>を書く。</li>
+      <li>通らなかった道の処理の行は、トレース表に<b>書かない</b>。</li>
+      <li>ちょうどの値（f = 10）で &gt; と ≧ の違いを確かめよう。</li>
+    </ul>
+  </div>
+  <h3>練習問題</h3>
+  <div id="mcqSel"></div>
+  <div data-prac="sel1"></div>
+</section>
+
+<!-- ===================== 6 繰り返し ===================== -->
+<section class="ch" id="ch-loop" data-title="繰り返し構造" data-no="6">
+  <h2>6　繰り返し構造</h2>
+  <p class="lead">特定の処理をくり返し実行する構造。ループ始端とループ終端ではさまれた部分をくり返します。</p>
+  <div class="card">
+    <b>ループの動き方</b>
+    <ol>
+      <li><b>ループ始端</b>で条件を判定する。「〜の間」と書いてある条件を<b>満たす間</b>、中へ進む。</li>
+      <li>中の処理を上から順に実行する。</li>
+      <li><b>ループ終端</b>に来たら、<b>ループ始端にもどって</b>もう一度判定する。</li>
+      <li>条件を<b>満たさなくなったら</b>、ループ終端の<b>次</b>へ進む（ループを抜ける）。</li>
+    </ol>
+  </div>
+  <h3>例題：i ≠ 0 の間、1を引く</h3>
+  <p>i の初期値を変えて試そう。何回くり返すかな？</p>
+  <div data-sim="loopI" data-edit="1"></div>
+  <div class="tnote">
+    <ul>
+      <li>ループ終端（③）では、始端（①）へ<b>もどる</b>。行き先「①へ」を書く。</li>
+      <li>最後に「0 ≠ 0 は満たさない」と<b>判定した行（①）も書く</b>。抜けるときも判定は1行。</li>
+      <li>i が 3 のとき、②は3回、①は<b>4回</b>実行される（最後の判定の分だけ1回多い）。</li>
+      <li>i の初期値を 0 にすると、中の処理を1回も実行せずに抜ける（中に入る<b>前</b>に判定するから）。</li>
+    </ul>
+  </div>
+  <h3>練習問題</h3>
+  <div data-prac="l1"></div>
+</section>
+
+<!-- ===================== 7 最大最小合計 ===================== -->
+<section class="ch" id="ch-algo" data-title="最大・最小・合計" data-no="7">
+  <h2>7　基本的なアルゴリズム（最大・最小・合計）</h2>
+  <p class="lead">いくつかのデータを入力して、いちばん大きい値・小さい値・合計を求めます。</p>
+  <div class="grid2">
+    <div class="card"><b>3つとも同じ骨組み</b>
+      <ol style="margin:.3em 0">
+        <li><b>初期化</b>（箱に最初の値を入れておく）</li>
+        <li>1件目のデータを入力</li>
+        <li>ループ（比べる・足す → 次のデータを入力）</li>
+        <li>結果を出力</li>
+      </ol>
+    </div>
+    <div class="point" style="margin:0"><b class="tag">999 って何？</b>「もうデータはありません」という<b>終わりの合図</b>。999 はデータとしては比べたり足したりしません。ループの条件「データ ≠ 999 の間」で、999 が来たらループを抜けます。</div>
+  </div>
+
+  <h3>① 最大値の検出</h3>
+  <div class="card" style="border:3px solid var(--accent)">
+    <h4 style="margin-top:0">🔑 いちばん大事なところ：最大の箱に、最初に何を入れておく？</h4>
+    <p style="margin:.3em 0">最大を求めるときは、「いままでで一番大きい値」を<b>最大</b>という箱に入れておき、データを1つずつ<b>最大と比べて</b>、データの方が大きければ入れかえます。</p>
+    <p style="margin:.3em 0">でも、はじめは最大の箱が<b>空っぽ</b>なので、1件目のデータと<b>比べる相手がいません</b>。そこで、ループに入る前に<b>どのデータよりも小さい値</b>を入れておきます。この作業を<b>初期化</b>といいます。</p>
+    <ul style="margin:.3em 0">
+      <li>データは自然数（1以上）なので、<b>0</b> を入れておけば必ずどのデータよりも小さい → <span class="mono">0 → 最大</span>（流れ図の①）</li>
+      <li>すると、1件目のデータと比べたとき<b>必ず入れかわる</b>。つまり「最初のデータがひとまず最大」になる。</li>
+    </ul>
+  </div>
+  <p>初期値を変えると結果がどうなるか、実験してみよう。</p>
+  <div id="initExp"></div>
+  <h4>例題：最大値の検出のトレース</h4>
+  <p>データ 30、35、25 を入力し、最後に終わりの合図 999 を入力します。①で最大に 0 が入るところから見ていこう。</p>
+  <div data-sim="max" data-edit="1"></div>
+  <div class="tnote">
+    <ul>
+      <li>①の <b>0 → 最大</b>（初期化）があるから、④で1件目の 30 と比べられる。</li>
+      <li>④でデータと最大を<b>比べ</b>、⑤でデータが大きければ<b>入れかえる</b>。</li>
+      <li>④の条件を満たさないときは、⑤を飛ばして⑥へ（行き先「⑥へ」）。</li>
+    </ul>
+  </div>
+  <h4>練習問題</h4>
+  <div data-prac="m1"></div>
+
+  <h3>② 最小値の検出</h3>
+  <div class="card" style="border:3px solid var(--accent)">
+    <h4 style="margin-top:0">🔑 最小の箱には、最初に何を入れておく？</h4>
+    最大のときと<b>逆</b>です。どのデータよりも<b>大きい値</b>を入れておきます。この流れ図では <span class="mono">999 → 最小</span>（流れ図の①）。<br>
+    すると、1件目のデータと比べたとき必ず入れかわります。
+  </div>
+  <h4>例題：最小値の検出のトレース</h4>
+  <div data-sim="min" data-edit="1"></div>
+  <div class="tnote">
+    <ul>
+      <li>①で最小に<b>大きい値（999）</b>を入れる（初期化）。</li>
+      <li>④は「データ <b>≦</b> 最小」。データの方が小さければ⑤で入れかえる。</li>
+    </ul>
+  </div>
+  <h4>練習問題</h4>
+  <div data-prac="mn1"></div>
+
+  <h3>③ 合計の算出</h3>
+  <div class="card" style="border:3px solid var(--accent)">
+    <h4 style="margin-top:0">🔑 合計の箱には、最初に何を入れておく？</h4>
+    <b>0</b> を入れておきます（<span class="mono">0 → 合計</span>、流れ図の①）。空っぽの箱には足し算ができないからです。<br>
+    そのあと「<span class="mono">合計 + データ → 合計</span>」で、いまの合計にデータを足して、合計に入れ直します（矢印の<b>左にも右にも合計</b>が出てくる）。
+  </div>
+  <h4>例題：合計の算出のトレース</h4>
+  <div data-sim="sum" data-edit="1"></div>
+  <div class="tnote">
+    <ul>
+      <li>①の初期化は 0。足し算のスタートは 0 から。</li>
+      <li>④では、いまの合計にデータを足して<b>合計に入れ直す</b>（上書き）。</li>
+    </ul>
+  </div>
+  <h4>練習問題</h4>
+  <div id="mcqInit"></div>
+  <div data-prac="su1"></div>
+</section>
+
+<!-- ===================== 8 まとめ問題 ===================== -->
+<section class="ch" id="ch-prac" data-title="まとめ問題" data-no="8">
+  <h2>8　まとめ問題</h2>
+  <p class="lead">これまでの内容をまとめて練習しよう。入力する値は自然数とします。</p>
+  <div class="card" style="font-size:.95rem">
+    使い方：マスに数字を入れて「答え合わせ」。<b>緑</b>は正解、<b>赤</b>はもう一度。まだ値が入っていない変数のマスは<b>空らん</b>のままにします。<br>
+    <b>矢印キー</b>（<span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">←</span><span class="kbd">→</span>）でマスを移動でき、<span class="kbd">Enter</span> で次のマスへ進みます。
+  </div>
+  <div data-prac="f1"></div>
+  <div data-prac="f2"></div>
+  <div data-prac="f3"></div>
+  <div data-prac="f4"></div>
+</section>
+
+<!-- ===================== 9 用語 ===================== -->
+<section class="ch" id="ch-terms" data-title="用語チェック" data-no="9">
+  <h2>9　用語チェック</h2>
+  <p class="lead">説明に合うことばを選ぼう。「もう一度」で問題の順番が変わります。</p>
+  <div id="termQuiz"></div>
+</section>
+
+<!-- ===================== T 先生向けガイド ===================== -->
+<section class="ch" id="ch-teacher" data-title="先生向けガイド" data-no="T" data-teacher="1">
+  <h2>先生向けガイド</h2>
+  <div id="tLock" class="card" style="max-width:420px">
+    <p style="margin-top:0">🔒 このページは先生用です。パスワードを入力してください。</p>
+    <input id="tPass" type="password" class="ans" style="width:10em" autocomplete="off">
+    <button class="btn primary" id="tOpen">開く</button>
+    <div id="tErr" class="result ng"></div>
+  </div>
+  <div id="tGuide" class="hidden">
+  <p class="lead">アルゴリズムの授業が数年〜数十年ぶり、という先生のためのページです。</p>
+
+  <h3>5分で思い出す 4つのルール</h3>
+  <div class="grid2">
+    <div class="card"><b>1.「→」は代入</b><br>左側を計算して、右側の変数に入れる。<br><span class="mono">c + d → e</span> ＝ c と d を足して e に入れる。</div>
+    <div class="card"><b>2. 変数は箱・上書き</b><br>新しい値を入れると前の値は消える。<br><span class="mono">i − 1 → i</span> は「i を1減らす」。数学の等式ではない。</div>
+    <div class="card"><b>3.「〜の間」は満たす間くり返す</b><br>判定はループ始端で、中に入る<b>前</b>に毎回行う。満たさなくなったらループ終端の次へ。</div>
+    <div class="card"><b>4. トレース表は1行＝記号1つ</b><br>その時点の全変数を書き写す。変わった（比べた）値に網掛け。判断・ループの行の右端に「④へ」。</div>
+  </div>
+  <p>この4つで、配布資料の範囲（基本制御構造、最大・最小・合計、問題【6】〜【9】）はすべて説明できます。不安なときは、各章の例題で「1ステップ進む」を押しながら、表示される説明文を読み上げるだけでも授業になります。</p>
+
+  <h3>単元計画（例：4時間）</h3>
+  <table class="std">
+    <tr><th style="width:4.5em">時間</th><th>内容（この教材の章）</th><th>目標</th></tr>
+    <tr><td>1時間目</td><td>0 カレーで考えよう／1 記号</td><td>アルゴリズムの意味と、流れ図の記号がわかる</td></tr>
+    <tr><td>2時間目</td><td>2 変数・代入／3 トレース表／4 順次構造</td><td>代入が読め、順次構造のトレース表が書ける</td></tr>
+    <tr><td>3時間目</td><td>5 選択構造／6 繰り返し構造</td><td>分かれ道とループを含むトレース表が書ける</td></tr>
+    <tr><td>4時間目</td><td>7 最大・最小・合計／8 まとめ問題／9 用語</td><td>基本アルゴリズムを読み取り、問題集【6】〜【9】が解ける</td></tr>
+  </table>
+  <p style="font-size:.9rem;color:var(--sub)">3時間で収める場合は、1時間目にカレーと記号を15分ずつ、2時間目に代入〜選択、3時間目に繰り返し〜最大・最小・合計、練習は課題に。</p>
+
+  <h3>1時間（50分）の進め方の例</h3>
+  <table class="std">
+    <tr><th style="width:7em">場面</th><th>先生の動き</th></tr>
+    <tr><td>導入 5分</td><td>前時の復習を1問（例：「x + 3 → x」で x=5 なら？）。今日の流れ図を投影し「どう動くと思う？」と予想させる。</td></tr>
+    <tr><td>説明 15分</td><td>シミュレーターを投影し、<b>押す前に「次は何番？ どの箱が変わる？」と聞く</b> → 押して確かめる、をくり返す。生徒はノートにトレース表を一緒に書く。</td></tr>
+    <tr><td>演習 20分</td><td>各章の「練習問題」を各自で（または問題集）。早く終わった生徒は「番号もかくす」上級編や「8 まとめ問題」へ。</td></tr>
+    <tr><td>まとめ 10分</td><td>今日のつまずき（下の表）を1つ取り上げて全体で確認。用語チェックを数問。</td></tr>
+  </table>
+
+  <h3>生徒がつまずくポイントと声かけ</h3>
+  <table class="std">
+    <tr><th style="width:30%">つまずき</th><th style="width:30%">よくある例</th><th>声かけ・対応</th></tr>
+    <tr><td>矢印の向きを逆に読む</td><td>「b → a」で b に a を入れてしまう</td><td>「矢印の先っぽが入れ物」。代入マシン（2章）で確認。</td></tr>
+    <tr><td>代入で元の変数が空になると思う</td><td>「b → a」のあと b を空らんにする</td><td>代入は<b>コピー</b>。b はそのまま。</td></tr>
+    <tr><td>「i − 1 → i」に違和感</td><td>「i と i − 1 は等しくならない」</td><td>「=」ではなく「入れ直す」。箱の値を消して書き直す板書。</td></tr>
+    <tr><td>値を書き写さない</td><td>変化した変数だけ書き、他を空らんにする</td><td>「1行見れば全部の箱の中身がわかるように」。</td></tr>
+    <tr><td>ループを抜ける判定行を書かない</td><td>最後の「①（0 ≠ 0 は満たさない）」がない</td><td>「抜けるときも必ず判定する。判定したら1行」。</td></tr>
+    <tr><td>ループ終端で戻らない</td><td>ループ終端のあと、そのまま下へ進む</td><td>「ループ終端は始端に戻る合図」。行き先「①へ」を必ず書かせる。</td></tr>
+    <tr><td>&gt; と ≧ の区別</td><td>ちょうど同じ値で YES／NO を間違える</td><td>境界値で試させる（5章：f=10、金額=1000）。</td></tr>
+    <tr><td>999 をデータとして扱う</td><td>999 を最大や合計に入れてしまう</td><td>「999 は終わりの合図。来たらループの判定で抜ける」。</td></tr>
+    <tr><td>初期化の意味</td><td>「なぜ最大に0、最小に999？」</td><td>「最初のデータで必ず入れかわる値を入れておく」。</td></tr>
+  </table>
+
+  <h3>カレー導入を使うときのコツ</h3>
+  <ul>
+    <li><b>長くしすぎない</b>（10〜15分）。カレーは入口で、本題は流れ図とトレース。</li>
+    <li>「<b>適量</b>」の話で「誰がやっても同じ結果になる手順＝アルゴリズム」という定義につなげる。</li>
+    <li>3つの構造（順次・選択・繰り返し）をカレーの中から<b>生徒に見つけさせる</b>。</li>
+    <li>最後にカレーを流れ図にして動かし、<b>じゃがいもの数＝変数</b>と見せると、2章（変数）への橋渡しになる。</li>
+  </ul>
+
+  <h3>よくある質問</h3>
+  <table class="std">
+    <tr><th style="width:35%">質問</th><th>答え</th></tr>
+    <tr><td>流れ図の記号は何にもとづく？</td><td>JIS X 0121（情報処理用流れ図記号）。この教材は配布資料と同じ記号にそろえています。</td></tr>
+    <tr><td>トレース表の書き方に決まりはある？</td><td>教科書や検定によって細部（網掛け・行き先の書き方）が違います。この教材は配布資料の形式に合わせています。</td></tr>
+    <tr><td>「x &gt;= d」と「x ≧ d」は同じ？</td><td>同じ意味です（以上）。資料によって書き方が違うだけです。</td></tr>
+    <tr><td>ループの条件が「〜の間」でなく「〜まで」の問題があったら？</td><td>この配布資料の範囲はすべて「〜の間」（満たす間くり返す）です。「〜まで」が出たら「満たすまで＝満たしたら抜ける」と逆になる点に注意させます。</td></tr>
+    <tr><td>説明の途中で自信がなくなったら？</td><td>シミュレーターを「1ステップ戻る」で戻し、表示される説明文を一緒に読めば大丈夫です。説明文は必ず流れ図と一致します。</td></tr>
+  </table>
+
+  <h3>問題集【1】〜【9】の解答</h3>
+  <p>生徒に見えないよう、ボタンで表示します。</p>
+  <button class="btn primary" id="btnShowAns">解答を表示する</button>
+  <div id="ansBox" class="hidden">
+    <table class="std">
+      <tr><th style="width:5em">問題</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+      <tr><td>【1】</td><td>イ</td><td>ウ</td><td>ア</td><td>オ</td><td>エ</td></tr>
+      <tr><td>【2】</td><td>オ</td><td>ア</td><td>イ</td><td>エ</td><td>ウ</td></tr>
+      <tr><td>【3】</td><td>ウ</td><td>オ</td><td>エ</td><td>イ</td><td>ア</td></tr>
+      <tr><td>【4】</td><td>エ</td><td>イ</td><td>ウ</td><td>ア</td><td>―</td></tr>
+      <tr><td>【5】</td><td>ア</td><td>エ</td><td>イ</td><td>ウ</td><td>―</td></tr>
+      <tr><td>【6】</td><td>イ</td><td>ウ</td><td>ア</td><td>―</td><td>―</td></tr>
+      <tr><td>【7】</td><td><b>16</b></td><td><b>26</b></td><td colspan="3">1: x=6, y=10, z=16／2: x=12, y=14, z=26</td></tr>
+      <tr><td>【8】</td><td><b>720</b></td><td><b>600</b></td><td colspan="3">1: 6×6×5×4=720（ループ3回）／2: 5×5×4×3×2=600（ループ4回）</td></tr>
+      <tr><td>【9】</td><td><b>16</b></td><td><b>64</b></td><td colspan="3">e の f 乗を求める流れ図。1: 2⁴=16／2: 4³=64</td></tr>
+    </table>
+    <p>下のシミュレーターで、問題集【7】〜【9】の流れ図をそのまま動かして解説できます（入力欄の値を変えれば小問2にも対応）。</p>
+    <h4>問題集【7】</h4><div data-sim="tb7" data-edit="1"></div>
+    <h4>問題集【8】</h4><div data-sim="tb8" data-edit="1"></div>
+    <h4>問題集【9】</h4><div data-sim="tb9" data-edit="1"></div>
+  </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+/* ============================================================
+   共通
+   ============================================================ */
+const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+const cn=n=>n?CIRC[n-1]:'';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem('algoKyozai.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('algoKyozai.'+k,JSON.stringify(v))}catch(e){}}
+};
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(v){return String(v??'').trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[－ー−]/g,'-')}
+
+/* ============================================================
+   流れ図プログラムの定義
+   ============================================================ */
+// 処理（代入）: n番号, 表示文字, 代入先, 値の関数, 式の文字列関数, オプション
+const P=(n,text,w,val,ex,o={})=>({t:'proc',n,text,w,val,ex,...o});
+const IN=(n,v,text)=>({t:'in',n,v,text:text||v+'を入力する'});
+const OUT=(n,v,text)=>({t:'out',n,v,text:text||v+'を出力する'});
+const IF=(n,text,r,cond,cs,yes,no)=>({t:'if',n,text,r,cond,cs,yes,no:no||[]});
+const LOOP=(n,text,r,cond,cs,body,endN)=>({t:'loop',n,text,r,cond,cs,body,endN});
+
+const PROGS={
+  curry:{title:'カレーの流れ図',vars:['いも','辛さ','ルウ'],inputs:[4],inputLabel:'辛さ（1〜5）',items:[
+    P(1,'3 → いも','いも',()=>3,()=>'3',{shape:'prep',desc:'じゃがいもを3個用意した。'}),
+    LOOP(2,'いも ≠ 0 の間',['いも'],s=>s.いも!==0,s=>`${s.いも} ≠ 0`,[
+      P(3,'いも − 1 → いも','いも',s=>s.いも-1,s=>`${s.いも} − 1`,{desc:'🥔 じゃがいもを1個切った！'})
+    ],4),
+    IN(5,'辛さ'),
+    IF(6,'辛さ ≧ 3',['辛さ'],s=>s.辛さ>=3,s=>`${s.辛さ} ≧ 3`,
+      [P(7,'"辛口" → ルウ','ルウ',()=>'辛口',()=>'「辛口」')],
+      [P(8,'"甘口" → ルウ','ルウ',()=>'甘口',()=>'「甘口」')]),
+    OUT(9,'ルウ','ルウを表示する')
+  ]},
+  seq:{title:'順次構造の例',vars:['c','d','e'],items:[
+    P(1,'20 → c','c',()=>20,()=>'20'),
+    P(2,'50 → d','d',()=>50,()=>'50'),
+    P(3,'c + d → e','e',s=>s.c+s.d,s=>`${s.c} + ${s.d}`)
+  ]},
+  sel:{title:'選択構造の例',vars:['f','g','h'],init:{f:30},items:[
+    IF(1,'f > 10',['f'],s=>s.f>10,s=>`${s.f} > 10`,
+      [P(2,'100 → g','g',()=>100,()=>'100')],
+      [P(3,'50 → h','h',()=>50,()=>'50')])
+  ]},
+  loopI:{title:'繰り返し構造の例',vars:['i'],init:{i:3},items:[
+    LOOP(1,'i ≠ 0 の間',['i'],s=>s.i!==0,s=>`${s.i} ≠ 0`,[
+      P(2,'i − 1 → i','i',s=>s.i-1,s=>`${s.i} − 1`)
+    ],3)
+  ]},
+  exSeq:{title:'入力がある順次構造',vars:['a','b','x','y'],inputs:[2,3],items:[
+    IN(1,'a'),IN(2,'b'),
+    P(3,'a + b → x','x',s=>s.a+s.b,s=>`${s.a} + ${s.b}`),
+    P(4,'x × 2 → y','y',s=>s.x*2,s=>`${s.x} × 2`),
+    OUT(5,'y')
+  ]},
+  prV:{title:'代入の練習',vars:['a','b'],inputs:[],items:[
+    P(1,'4 → a','a',()=>4,()=>'4'),
+    P(2,'6 → b','b',()=>6,()=>'6'),
+    P(3,'a + b → a','a',s=>s.a+s.b,s=>`${s.a} + ${s.b}`),
+    P(4,'a − 1 → b','b',s=>s.a-1,s=>`${s.a} − 1`),
+    OUT(5,'b')
+  ]},
+  prT:{title:'トレース表の練習',vars:['p','q','r'],inputs:[],items:[
+    P(1,'7 → p','p',()=>7,()=>'7'),
+    P(2,'3 → q','q',()=>3,()=>'3'),
+    P(3,'p × q → r','r',s=>s.p*s.q,s=>`${s.p} × ${s.q}`),
+    P(4,'r − p → r','r',s=>s.r-s.p,s=>`${s.r} − ${s.p}`),
+    OUT(5,'r')
+  ]},
+  max:{title:'最大値の検出',vars:['データ','最大'],inputs:[30,35,25],sentinel:999,inputLabel:'データ',items:[
+    P(1,'0 → 最大','最大',()=>0,()=>'0',{shape:'prep'}),
+    IN(2,'データ','データを入力'),
+    LOOP(3,'データ ≠ 999 の間',['データ'],s=>s.データ!==999,s=>`${s.データ} ≠ 999`,[
+      IF(4,'データ ≧ 最大',['データ','最大'],s=>s.データ>=s.最大,s=>`${s.データ} ≧ ${s.最大}`,
+        [P(5,'データ → 最大','最大',s=>s.データ,s=>`${s.データ}`)],[]),
+      IN(6,'データ','データを入力')
+    ],7),
+    OUT(8,'最大','最大を表示')
+  ]},
+  min:{title:'最小値の検出',vars:['データ','最小'],inputs:[30,35,25],sentinel:999,inputLabel:'データ',items:[
+    P(1,'999 → 最小','最小',()=>999,()=>'999',{shape:'prep'}),
+    IN(2,'データ','データを入力'),
+    LOOP(3,'データ ≠ 999 の間',['データ'],s=>s.データ!==999,s=>`${s.データ} ≠ 999`,[
+      IF(4,'データ ≦ 最小',['データ','最小'],s=>s.データ<=s.最小,s=>`${s.データ} ≦ ${s.最小}`,
+        [P(5,'データ → 最小','最小',s=>s.データ,s=>`${s.データ}`)],[]),
+      IN(6,'データ','データを入力')
+    ],7),
+    OUT(8,'最小','最小を表示')
+  ]},
+  sum:{title:'合計の算出',vars:['データ','合計'],inputs:[30,35,25],sentinel:999,inputLabel:'データ',items:[
+    P(1,'0 → 合計','合計',()=>0,()=>'0',{shape:'prep'}),
+    IN(2,'データ','データを入力'),
+    LOOP(3,'データ ≠ 999 の間',['データ'],s=>s.データ!==999,s=>`${s.データ} ≠ 999`,[
+      P(4,'合計 + データ → 合計','合計',s=>s.合計+s.データ,s=>`${s.合計} + ${s.データ}`),
+      IN(5,'データ','データを入力')
+    ],6),
+    OUT(7,'合計','合計を表示')
+  ]},
+  /* ---- 練習用（オリジナル） ---- */
+  pr1:{title:'順次構造（入力あり）',vars:['a','b','x','y','z'],inputs:[3,4],items:[
+    IN(1,'a'),IN(2,'b'),
+    P(3,'a × 2 → x','x',s=>s.a*2,s=>`${s.a} × 2`),
+    P(4,'b + 5 → y','y',s=>s.b+5,s=>`${s.b} + 5`),
+    P(5,'x + y → z','z',s=>s.x+s.y,s=>`${s.x} + ${s.y}`),
+    OUT(6,'z')
+  ]},
+  pr2:{title:'1000円以上で100円引き',vars:['金額','支払'],inputs:[1200],items:[
+    IN(1,'金額'),
+    IF(2,'金額 ≧ 1000',['金額'],s=>s.金額>=1000,s=>`${s.金額} ≧ 1000`,
+      [P(3,'金額 − 100 → 支払','支払',s=>s.金額-100,s=>`${s.金額} − 100`)],
+      [P(4,'金額 → 支払','支払',s=>s.金額,s=>`${s.金額}`)]),
+    OUT(5,'支払')
+  ]},
+  pr3:{title:'1からnまでの合計',vars:['n','s'],inputs:[4],items:[
+    IN(1,'n'),
+    P(2,'0 → s','s',()=>0,()=>'0',{shape:'prep'}),
+    LOOP(3,'n ≠ 0 の間',['n'],s=>s.n!==0,s=>`${s.n} ≠ 0`,[
+      P(4,'s + n → s','s',s=>s.s+s.n,s=>`${s.s} + ${s.n}`),
+      P(5,'n − 1 → n','n',s=>s.n-1,s=>`${s.n} − 1`)
+    ],6),
+    OUT(7,'s')
+  ]},
+  pr4:{title:'x ≦ d の間くり返す',vars:['c','d','x'],inputs:[5,3],items:[
+    IN(1,'c'),IN(2,'d'),
+    P(3,'1 → x','x',()=>1,()=>'1'),
+    LOOP(4,'x ≦ d の間',['x','d'],s=>s.x<=s.d,s=>`${s.x} ≦ ${s.d}`,[
+      P(5,'c + x → c','c',s=>s.c+s.x,s=>`${s.c} + ${s.x}`),
+      P(6,'x + 1 → x','x',s=>s.x+1,s=>`${s.x} + 1`)
+    ],7),
+    OUT(8,'c')
+  ]},
+  pr5:{title:'かけ算のくり返し',vars:['e','f','x'],inputs:[3,2],items:[
+    IN(1,'e'),IN(2,'f'),
+    P(3,'1 → x','x',()=>1,()=>'1'),
+    LOOP(4,'f ≠ 0 の間',['f'],s=>s.f!==0,s=>`${s.f} ≠ 0`,[
+      P(5,'x × e → x','x',s=>s.x*s.e,s=>`${s.x} × ${s.e}`),
+      P(6,'f − 1 → f','f',s=>s.f-1,s=>`${s.f} − 1`)
+    ],7),
+    OUT(8,'x')
+  ]},
+  /* ---- 問題集そのまま（先生用） ---- */
+  tb7:{title:'問題集【7】',vars:['a','b','x','y','z'],inputs:[2,6],items:[
+    IN(1,'a'),IN(2,'b'),
+    P(3,'a × 3 → x','x',s=>s.a*3,s=>`${s.a} × 3`),
+    P(4,'b + 4 → y','y',s=>s.b+4,s=>`${s.b} + 4`),
+    P(5,'x + y → z','z',s=>s.x+s.y,s=>`${s.x} + ${s.y}`),
+    OUT(6,'z')
+  ]},
+  tb8:{title:'問題集【8】',vars:['c','d','x'],inputs:[6,4],items:[
+    IN(1,'c'),IN(2,'d'),
+    P(3,'c → x','x',s=>s.c,s=>`${s.c}`),
+    LOOP(4,'x ≧ d の間',['x','d'],s=>s.x>=s.d,s=>`${s.x} ≧ ${s.d}`,[
+      P(5,'c × x → c','c',s=>s.c*s.x,s=>`${s.c} × ${s.x}`),
+      P(6,'x − 1 → x','x',s=>s.x-1,s=>`${s.x} − 1`)
+    ],7),
+    OUT(8,'c')
+  ]},
+  tb9:{title:'問題集【9】',vars:['e','f','x'],inputs:[2,4],items:[
+    IN(1,'e'),IN(2,'f'),
+    P(3,'e → x','x',s=>s.e,s=>`${s.e}`),
+    LOOP(4,'f ≠ 1 の間',['f'],s=>s.f!==1,s=>`${s.f} ≠ 1`,[
+      P(5,'e × x → e','e',s=>s.e*s.x,s=>`${s.e} × ${s.x}`),
+      P(6,'f − 1 → f','f',s=>s.f-1,s=>`${s.f} − 1`)
+    ],7),
+    OUT(8,'e')
+  ]}
+};
+
+/* ---- 構造をつなぐ（次に進む先を決める） ---- */
+const END={t:'end',n:0};
+function flat(items,next){
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];
+    if(it.t==='if'){it.yesT=flat(it.yes,next);it.noT=flat(it.no,next);}
+    else if(it.t==='loop'){
+      if(!it.endNode)it.endNode={t:'lend',n:it.endN,start:it,text:'ループ'};
+      it.endNode.next=next;
+      it.trueT=flat(it.body,it.endNode);
+      it.falseT=next;
+    } else it.next=next;
+    next=it;
+  }
+  return next;
+}
+function fmt(v){return v===undefined?'':v}
+
+/* ---- 実行してトレースを作る ---- */
+function run(prog,inputs,init){
+  const first=flat(prog.items,END);
+  const s=Object.assign({},init||{});
+  const q=[...inputs];const steps=[];const out=[];
+  let node=first,guard=0;
+  while(node&&node.t!=='end'&&guard<300){
+    guard++;
+    let touched=[],jump='',msg='',nx;
+    switch(node.t){
+      case 'proc':{
+        const ex=node.ex(s);const v=node.val(s);s[node.w]=v;touched=[node.w];
+        const left=node.text.split('→')[0].trim();
+        const usesVar=prog.vars.some(x=>left.includes(x));
+        msg=(node.desc?node.desc+'<br>':'')+`「${esc(node.text)}」：`+
+          (!usesVar?`<b>${esc(ex)}</b> を <b>${esc(node.w)}</b> に入れる。`:
+           prog.vars.includes(left)?`<b>${esc(left)}</b> の値 <b>${esc(v)}</b> を <b>${esc(node.w)}</b> に入れる（${esc(left)} はそのまま）。`:
+           `${esc(ex)} = <b>${esc(v)}</b> を計算して、<b>${esc(node.w)}</b> に入れる。`);
+        nx=node.next;break;}
+      case 'in':{
+        const v=q.length?q.shift():undefined;s[node.v]=v;touched=[node.v];
+        msg=v===undefined?`入力する値がありません（入力欄を確認してください）。`:`値 <b>${esc(v)}</b> を入力して、<b>${esc(node.v)}</b> に入れる。`;
+        nx=node.next;break;}
+      case 'out':{
+        touched=[node.v];out.push(s[node.v]);
+        msg=`<b>${esc(node.v)}</b> の値 <b>${esc(fmt(s[node.v]))}</b> を出力（表示）する。`;
+        nx=node.next;break;}
+      case 'if':{
+        const ok=node.cond(s);touched=node.r;nx=ok?node.yesT:node.noT;
+        msg=`判断「${esc(node.text)}」：${esc(node.cs(s))} は条件を<b>${ok?'満たす（YES）':'満たさない（NO）'}</b>。`;
+        if(nx.n){jump=cn(nx.n)+'へ';msg+=`${cn(nx.n)}へ進む。`}
+        break;}
+      case 'loop':{
+        const ok=node.cond(s);touched=node.r;nx=ok?node.trueT:node.falseT;
+        msg=`ループ始端「${esc(node.text)}」：${esc(node.cs(s))} は条件を<b>${ok?'満たす':'満たさない'}</b>。`+
+          (ok?'ループの中へ進む。':'<b>ループを抜ける</b>。');
+        if(nx.n){jump=cn(nx.n)+'へ';msg+=`（${cn(nx.n)}へ）`}
+        break;}
+      case 'lend':{
+        nx=node.start;jump=cn(node.start.n)+'へ';
+        msg=`ループ終端：ループの始まり ${cn(node.start.n)} に<b>もどって</b>、もう一度判定する。`;
+        break;}
+    }
+    steps.push({node,n:node.n,vals:{...s},touched,jump,msg,out:[...out]});
+    node=nx;
+  }
+  return {steps,out,over:guard>=300};
+}
+
+/* ============================================================
+   流れ図の描画（SVG）
+   ============================================================ */
+const FW=158,FH=32,DH=42,LH=42,ROW=54;
+function shapeSVG(kind,x,y,label,cls){
+  const w=FW,h=(kind==='dia'?DH:(kind==='ls'||kind==='le')?LH:FH);
+  const l=x-w/2,r=x+w/2,t=y-h/2,b=y+h/2;let sh='';
+  switch(kind){
+    case 'term':sh=`<rect class="sh ${cls}" x="${l+14}" y="${t}" width="${w-28}" height="${h}" rx="${h/2}"/>`;break;
+    case 'proc':sh=`<rect class="sh ${cls}" x="${l}" y="${t}" width="${w}" height="${h}"/>`;break;
+    case 'io':sh=`<polygon class="sh ${cls}" points="${l+12},${t} ${r},${t} ${r-12},${b} ${l},${b}"/>`;break;
+    case 'dia':sh=`<polygon class="sh ${cls}" points="${x},${t} ${r},${y} ${x},${b} ${l},${y}"/>`;break;
+    case 'prep':sh=`<polygon class="sh ${cls}" points="${l+14},${t} ${r-14},${t} ${r},${y} ${r-14},${b} ${l+14},${b} ${l},${y}"/>`;break;
+    case 'ls':sh=`<polygon class="sh ${cls}" points="${l},${b} ${l},${t+12} ${l+16},${t} ${r-16},${t} ${r},${t+12} ${r},${b}"/>`;break;
+    case 'le':sh=`<polygon class="sh ${cls}" points="${l},${t} ${r},${t} ${r},${b-12} ${r-16},${b} ${l+16},${b} ${l},${b-12}"/>`;break;
+  }
+  const lines=String(label).split('\n');
+  const tx=lines.map((s,i)=>`<text x="${x}" y="${y+4+(i-(lines.length-1)/2)*15}" text-anchor="middle">${esc(s)}</text>`).join('');
+  return sh+tx;
+}
+function kindOf(node){
+  return node.t==='proc'?(node.shape||'proc'):node.t==='in'||node.t==='out'?'io':node.t==='if'?'dia':node.t==='loop'?'ls':node.t==='lend'?'le':'proc';
+}
+function renderFC(prog,cur){
+  flat(prog.items,END);
+  const CX=118,BX=196;const els=[],lines=[];let maxX=CX+FW/2;
+  function lay(items,x,y){
+    for(const it of items){
+      if(it.t==='if'){
+        const yd=y;els.push({node:it,x,y});y+=ROW;
+        const y1=lay(it.yes,x,y);
+        const hasNo=it.no.length>0;const bx=hasNo?x+BX:x+FW/2+24;
+        let y2=y;if(hasNo)y2=lay(it.no,bx,y);
+        const ym=Math.max(y1,y2)-ROW+FH/2+12;
+        lines.push(`<path class="ln" d="M${x+FW/2},${yd} H${bx} V${ym} H${x+2}" marker-end="url(#ah)"/>`);
+        lines.push(`<text class="yn" x="${x+FW/2+4}" y="${yd-5}">NO</text><text class="yn" x="${x+6}" y="${yd+DH/2+12}">YES</text>`);
+        maxX=Math.max(maxX,hasNo?bx+FW/2:bx+4);
+        y=ym+ROW-FH/2-4;
+      }else if(it.t==='loop'){
+        els.push({node:it,x,y});y+=ROW;
+        y=lay(it.body,x,y);
+        els.push({node:it.endNode,x,y});y+=ROW;
+      }else{els.push({node:it,x,y});y+=ROW;}
+    }
+    return y;
+  }
+  const y0=26;let y=lay(prog.items,CX,y0+ROW);
+  const H=y+20,W=maxX+14;
+  let svg=`<svg class="fc" viewBox="0 0 ${W} ${H}" width="${W}" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <line class="ln" x1="${CX}" y1="${y0}" x2="${CX}" y2="${y}"/>`;
+  // 分岐側の縦線
+  els.forEach(e=>{if(e.x!==CX)svg+=`<line class="ln" x1="${e.x}" y1="${e.y-ROW/2}" x2="${e.x}" y2="${e.y+ROW/2}"/>`});
+  svg+=lines.join('');
+  svg+=shapeSVG('term',CX,y0,'は じ め','');
+  for(const e of els){
+    const k=kindOf(e.node);
+    const label=k==='ls'?'ループ\n'+e.node.text:k==='le'?'ループ':e.node.text;
+    svg+=shapeSVG(k,e.x,e.y,label,e.node===cur?'cur':'');
+    if(e.node.n)svg+=`<text class="num" x="${e.x-FW/2-6}" y="${e.y+5}" text-anchor="end">${cn(e.node.n)}</text>`;
+  }
+  svg+=shapeSVG('term',CX,y,'お わ り','');
+  return svg+'</svg>';
+}
+
+/* ============================================================
+   トレース表
+   ============================================================ */
+function traceTable(prog,steps,upto,withJump=true){
+  let h=`<table class="trace"><tr><th></th>${prog.vars.map(v=>`<th>${esc(v)}</th>`).join('')}${withJump?'<th></th>':''}</tr>`;
+  for(let i=0;i<=upto;i++){
+    const st=steps[i];
+    h+=`<tr class="${i===upto?'now':''}"><td class="sn">${cn(st.n)}</td>`+
+      prog.vars.map(v=>`<td class="${st.touched.includes(v)?'hl':''}">${esc(fmt(st.vals[v]))}</td>`).join('')+
+      (withJump?`<td class="jp">${st.jump}</td>`:'')+'</tr>';
+  }
+  return h+'</table>';
+}
+function parseInputs(str){
+  return str.split(/[,、，\s]+/).filter(s=>s!=='').map(s=>{const t=norm(s);return isNaN(Number(t))?t:Number(t)});
+}
+
+/* ============================================================
+   シミュレーター
+   ============================================================ */
+function makeSim(el){
+  const key=el.dataset.sim,prog=PROGS[key],edit=el.dataset.edit==='1';
+  el.className='sim';
+  const hasIn=prog.inputs!==undefined;
+  const initVars=Object.keys(prog.init||{});
+  el.innerHTML=`<div class="sim-title">▶ ${esc(prog.title)}</div>
+  <div class="sim-ctl">
+    ${hasIn?`<label>${esc(prog.inputLabel||'入力する値')}${prog.sentinel?'（カンマ区切り。最後の999は自動で入ります）':'（カンマ区切り）'}：<input class="in ${prog.sentinel?'wide':''}" value="${prog.inputs.join(', ')}" ${edit?'':'readonly'}></label>`:''}
+    ${initVars.map(v=>`<label>${esc(v)} の初期値：<input class="init" data-v="${esc(v)}" value="${prog.init[v]}" ${edit?'':'readonly'} style="width:5em"></label>`).join('')}
+    <span style="flex-basis:100%;height:0"></span>
+    <button class="btn" data-a="reset">⏮ 最初から</button>
+    <button class="btn" data-a="back">◀ 1つ戻る</button>
+    <button class="btn primary" data-a="next">1ステップ進む ▶</button>
+    <button class="btn" data-a="all">⏭ 最後まで</button>
+  </div>
+  <div class="sim-grid">
+    <div class="fcbox"></div>
+    <div>
+      <div class="sim-msg"></div>
+      <div class="boxes"></div>
+      <div class="outline"></div>
+      <div class="legend"><span class="sw"></span>＝その行で変わった値・比べた値</div>
+      <div class="tablewrap"></div>
+    </div>
+  </div>`;
+  let R,idx=-1,init={};
+  function compute(){
+    let ins=hasIn?parseInputs($('.in',el).value):[];
+    if(prog.sentinel){ins=ins.filter(v=>v!==prog.sentinel);ins.push(prog.sentinel);}
+    init={};$$('.init',el).forEach(i=>{const t=norm(i.value);init[i.dataset.v]=isNaN(Number(t))?t:Number(t)});
+    R=run(prog,ins,init);idx=-1;draw();
+  }
+  function draw(){
+    const st=idx>=0?R.steps[idx]:null;
+    $('.fcbox',el).innerHTML=renderFC(prog,st?st.node:null);
+    const vals=st?st.vals:init;
+    $('.boxes',el).innerHTML=prog.vars.map(v=>`<div class="vbox"><div class="v ${st&&st.touched.includes(v)&&st.node.t!=='if'&&st.node.t!=='loop'&&st.node.t!=='out'?'flash':''}">${esc(fmt(vals[v]))}</div><div class="k">${esc(v)}</div></div>`).join('');
+    const out=st?st.out:[];
+    $('.outline',el).innerHTML=`出力：<b>${out.length?out.map(esc).join('、'):'（まだなし）'}</b>`;
+    let m;
+    if(!st)m='「<b>1ステップ進む ▶</b>」を押してスタート。押す前に「最初はどこを実行する？」と予想してみよう。';
+    else{m=`<span class="stepno">${cn(st.n)}</span>${st.msg}`;if(st.jump)m+=`<span class="jump">${st.jump}</span>`;
+      if(idx===R.steps.length-1)m+='<br>🏁 <b>おわり</b>まで来ました。';}
+    if(R.over)m+='<br>⚠️ くり返しが多すぎるので途中で止めました。入力を確認してください。';
+    $('.sim-msg',el).innerHTML=m;
+    $('.tablewrap',el).innerHTML=idx>=0?traceTable(prog,R.steps,idx):'<div class="legend">（ここにトレース表ができていきます）</div>';
+    const tw=$('.tablewrap',el);tw.scrollTop=tw.scrollHeight;
+    $('[data-a=back]',el).disabled=idx<0;$('[data-a=reset]',el).disabled=idx<0;
+    $('[data-a=next]',el).disabled=$('[data-a=all]',el).disabled=idx>=R.steps.length-1;
+  }
+  el.addEventListener('click',e=>{
+    const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+    if(a==='next'&&idx<R.steps.length-1)idx++;
+    if(a==='back'&&idx>=0)idx--;
+    if(a==='reset'){compute();return}
+    if(a==='all')idx=R.steps.length-1;
+    draw();
+  });
+  $$('input',el).forEach(i=>i.addEventListener('change',compute));
+  compute();
+}
+
+/* ============================================================
+   練習問題
+   ============================================================ */
+const PRAC={
+  v1:{key:'prV',inputs:[],q:'流れ図の代入を上から順に実行したときのトレース表をうめ、出力される b の値を答えなさい。'},
+  t1:{key:'prT',inputs:[],q:'トレース表をうめ、出力される r の値を答えなさい。'},
+  s1:{key:'pr1',inputs:[3,4],q:'a の値が 3、b の値が 4 のとき、トレース表を作成し、出力される z の値を答えなさい。'},
+  sel1:{key:'pr2',inputs:[1000],hide:true,q:'金額が 1000 のとき、トレース表を作成し、出力される支払の値を答えなさい。（ちょうど1000に注意。通る道がわからないよう、左の番号も自分で書きます）'},
+  l1:{key:'pr3',inputs:[3],q:'n の値が 3 のとき、トレース表を作成し、出力される s の値を答えなさい。'},
+  m1:{key:'max',inputs:[20,45,15,999],q:'データとして 20、45、15、999 の順に入力したとき、トレース表を作成し、表示される最大の値を答えなさい。'},
+  mn1:{key:'min',inputs:[40,25,60,999],q:'データとして 40、25、60、999 の順に入力したとき、トレース表を作成し、表示される最小の値を答えなさい。'},
+  su1:{key:'sum',inputs:[12,30,8,999],q:'データとして 12、30、8、999 の順に入力したとき、トレース表を作成し、表示される合計の値を答えなさい。'},
+  f1:{key:'pr4',inputs:[5,3],q:'c の値が 5、d の値が 3 のとき、トレース表を作成し、出力される c の値を答えなさい。'},
+  f2:{key:'pr5',inputs:[2,5],answerOnly:true,q:'e の値が 2、f の値が 5 のとき、出力される x の値を答えなさい。（トレース表は自分のノートに）'},
+  f3:{key:'pr3',inputs:[5],q:'n の値が 5 のとき、トレース表を作成し、出力される s の値を答えなさい。'},
+  f4:{key:'max',inputs:[8,3,12,5,999],q:'データとして 8、3、12、5、999 の順に入力したとき、トレース表を作成し、表示される最大の値を答えなさい。'}
+};
+const pracCount={};
+function makePrac(box){
+  const p=PRAC[box.dataset.prac];const prog=PROGS[p.key];const R=run(prog,p.inputs,{});
+  const ans=R.out[R.out.length-1];
+  const sec=box.closest('section').id;pracCount[sec]=(pracCount[sec]||0)+1;
+  box.className='sim';
+  box.innerHTML=`<div class="sim-title">✏️ 練習${pracCount[sec]}　${esc(prog.title)}</div>
+    <p style="margin:.2em 0 .6em">${esc(p.q)}</p>
+    <div class="sim-grid"><div>${renderFC(prog,null)}</div><div>
+      ${p.answerOnly?'':`<label style="font-size:.9rem"><input type="checkbox" class="hideNo" ${p.hide?'checked':''}> 番号もかくす（上級）</label>
+      <div class="legend">矢印キーでマスを移動、Enterで次のマスへ</div><div class="tablewrap pt"></div>`}
+      <p>出力される値：<input class="ans">
+        <button class="btn primary" data-a="check">答え合わせ</button>
+        <button class="btn" data-a="show">${p.answerOnly?'トレース表を見る':'答えを見る'}</button>
+        <button class="btn" data-a="clear">やり直す</button></p>
+      <div class="result"></div>
+      <div class="reveal"></div>
+    </div></div>`;
+  function buildTable(hideNo){
+    if(p.answerOnly)return;
+    let h=`<table class="trace"><tr><th></th>${prog.vars.map(v=>`<th>${esc(v)}</th>`).join('')}<th></th></tr>`;
+    R.steps.forEach((st,i)=>{
+      h+=`<tr><td class="sn">${hideNo?`<input data-r="${i}" data-k="0" data-c="#">`:cn(st.n)}</td>`+
+        prog.vars.map((v,k)=>`<td><input data-r="${i}" data-k="${k+1}" data-c="${esc(v)}"></td>`).join('')+
+        `<td class="jp">${hideNo?'':st.jump}</td></tr>`;
+    });
+    $('.pt',box).innerHTML=h+'</table>';
+  }
+  buildTable(!!p.hide);
+  const hn=$('.hideNo',box);if(hn)hn.addEventListener('change',()=>buildTable(hn.checked));
+  // カーソル移動
+  const pt=$('.pt',box);
+  if(pt){
+    pt.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
+    pt.addEventListener('keydown',e=>{
+      const t=e.target;if(t.tagName!=='INPUT')return;
+      const all=$$('input',pt);const r=+t.dataset.r,k=+t.dataset.k;let to=null;
+      const at=(rr,kk)=>all.find(x=>+x.dataset.r===rr&&+x.dataset.k===kk);
+      if(e.key==='ArrowDown')to=at(r+1,k);
+      else if(e.key==='ArrowUp')to=at(r-1,k);
+      else if(e.key==='ArrowRight')to=all.filter(x=>+x.dataset.r===r&&+x.dataset.k>k)[0];
+      else if(e.key==='ArrowLeft'){const l=all.filter(x=>+x.dataset.r===r&&+x.dataset.k<k);to=l[l.length-1];}
+      else if(e.key==='Enter'){to=all[all.indexOf(t)+(e.shiftKey?-1:1)]||(e.shiftKey?null:$('.ans',box));}
+      else return;
+      e.preventDefault();if(to)to.focus();
+    });
+  }
+  box.addEventListener('click',e=>{
+    const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+    const res=$('.result',box);
+    if(a==='check'){
+      let ok=0,all=0;
+      $$('.pt input',box).forEach(inp=>{
+        const st=R.steps[+inp.dataset.r];const c=inp.dataset.c;
+        let exp=c==='#'?String(st.n):norm(fmt(st.vals[c]));
+        let got=norm(inp.value);
+        if(c==='#'){const k=CIRC.indexOf(got);if(k>=0)got=String(k+1)}
+        all++;const good=got===exp;if(good)ok++;
+        inp.classList.toggle('ok',good);inp.classList.toggle('ng',!good);
+      });
+      const ai=$('.ans',box);const ag=norm(ai.value)===norm(ans);
+      ai.classList.toggle('ok',ag);ai.classList.toggle('ng',!ag);
+      res.className='result '+(ag&&ok===all?'ok':'ng');
+      res.innerHTML=(p.answerOnly?'':`トレース表：${ok} / ${all} マス正解　`)+(ag?'出力の値：正解！':'出力の値：もう一度');
+      if(ag&&ok===all)res.innerHTML+=' 🎉 全部正解です！';
+    }
+    if(a==='show')$('.reveal',box).innerHTML=`<p>答え：<b>${esc(ans)}</b></p>`+traceTable(prog,R.steps,R.steps.length-1);
+    if(a==='clear'){$$('input',box).forEach(i=>{if(i.type!=='checkbox'){i.value='';i.classList.remove('ok','ng')}});res.textContent='';$('.reveal',box).innerHTML='';}
+  });
+}
+
+/* ---- 初期値の実験 ---- */
+function maxProg(v){
+  return {title:'最大値の検出',vars:['データ','最大'],items:[
+    P(1,`${v} → 最大`,'最大',()=>v,()=>String(v),{shape:'prep'}),
+    IN(2,'データ','データを入力'),
+    LOOP(3,'データ ≠ 999 の間',['データ'],s=>s.データ!==999,s=>`${s.データ} ≠ 999`,[
+      IF(4,'データ ≧ 最大',['データ','最大'],s=>s.データ>=s.最大,s=>`${s.データ} ≧ ${s.最大}`,
+        [P(5,'データ → 最大','最大',s=>s.データ,s=>`${s.データ}`)],[]),
+      IN(6,'データ','データを入力')
+    ],7),
+    OUT(8,'最大','最大を表示')
+  ]};
+}
+function makeInitExp(el){
+  el.className='sim';
+  el.innerHTML=`<div class="sim-title">🧪 実験：最大の初期値を変えるとどうなる？</div>
+  <div class="sim-ctl">
+    <label>最大の初期値：<input class="iv" value="0" style="width:5em"></label>
+    <label>データ：<input class="dv wide" value="30, 35, 25"></label>
+    <button class="btn primary" data-a="go">実行する</button>
+    <span style="flex-basis:100%;height:0"></span>
+    ためしてみよう：
+    <button class="btn" data-p="0|30, 35, 25">初期値 0</button>
+    <button class="btn" data-p="100|30, 35, 25">初期値 100</button>
+    <button class="btn" data-p="30|30, 35, 25">初期値 30</button>
+    <button class="btn" data-p="0|-5, -3, -8">（発展）データが全部マイナス</button>
+  </div>
+  <div class="sim-grid"><div class="fcbox"></div><div><div class="sim-msg"></div><div class="tablewrap"></div></div></div>`;
+  function go(){
+    const v=Number(norm($('.iv',el).value));
+    if(isNaN(v)){$('.sim-msg',el).textContent='初期値には数を入れてください。';return}
+    const data=parseInputs($('.dv',el).value).filter(x=>x!==999&&typeof x==='number');
+    if(!data.length){$('.sim-msg',el).textContent='データを1つ以上入れてください。';return}
+    const prog=maxProg(v);const R=run(prog,[...data,999],{});
+    const shown=R.out[0],real=Math.max(...data);
+    $('.fcbox',el).innerHTML=renderFC(prog,null);
+    $('.sim-msg',el).innerHTML=`表示された最大：<b style="font-size:1.2rem">${shown}</b>　／　本当の最大：<b style="font-size:1.2rem">${real}</b><br>`+
+      (shown===real?'⭕ 正しく求められました。初期値がどのデータよりも小さい（または同じ）ので、データと入れかわっていきます。'
+        :`❌ まちがい！ 初期値 ${v} が、どのデータよりも<b>大きかった</b>ので、データと一度も入れかわらず、初期値がそのまま表示されました。<br>→ 最大の初期値は「<b>どのデータよりも小さい値</b>」にする必要があります。`);
+    $('.tablewrap',el).innerHTML=traceTable(prog,R.steps,R.steps.length-1);
+  }
+  el.addEventListener('click',e=>{
+    const b=e.target;
+    if(b.dataset.p){const [i,d]=b.dataset.p.split('|');$('.iv',el).value=i;$('.dv',el).value=d;go()}
+    if(b.dataset.a==='go')go();
+  });
+  go();
+}
+
+/* ============================================================
+   小物：並べ替え・選択問題・記号・代入マシン
+   ============================================================ */
+function makeOrder(el,correct){
+  let mine=[];let pool=shuffle(correct.map((t,i)=>i));
+  function draw(checked){
+    el.innerHTML=`<div class="order">
+      <div class="pool"><b>バラバラの手順</b>${pool.map(i=>`<button data-i="${i}">${esc(correct[i])}</button>`).join('')||'<p style="color:var(--sub)">（全部並べました）</p>'}</div>
+      <div class="mine"><b>自分が並べた順番</b><ol>${mine.map((i,k)=>`<li class="${checked?(i===k?'ok':'ng'):''}">${esc(correct[i])}</li>`).join('')}</ol></div>
+    </div>
+    <p><button class="btn primary" data-a="check" ${mine.length<correct.length?'disabled':''}>答え合わせ</button>
+    <button class="btn" data-a="undo" ${mine.length?'':'disabled'}>1つもどす</button>
+    <button class="btn" data-a="reset">やり直す</button></p>
+    <div class="result"></div>`;
+    if(checked){const n=mine.filter((i,k)=>i===k).length;const r=$('.result',el);
+      r.className='result '+(n===correct.length?'ok':'ng');
+      r.innerHTML=n===correct.length?'🎉 正解！ 順番どおりにやれば、誰が作ってもカレーができます。これが<b>アルゴリズム</b>です。':`${n} / ${correct.length} 個が正しい位置です。赤い手順を見直そう（「やり直す」で再挑戦）。`;}
+  }
+  el.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.dataset.i!==undefined){mine.push(+t.dataset.i);pool=pool.filter(x=>x!==+t.dataset.i);draw();}
+    else if(t.dataset.a==='undo'){const x=mine.pop();pool.push(x);draw();}
+    else if(t.dataset.a==='reset'){mine=[];pool=shuffle(correct.map((t,i)=>i));draw();}
+    else if(t.dataset.a==='check'){draw(true);}
+  });
+  draw();
+}
+function makeMCQ(el,q,opts,correct,exp){
+  el.classList.add('mcq');
+  el.innerHTML=`<div class="q">Q. ${q}</div><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div class="exp"></div>`;
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||b.dataset.i===undefined)return;
+    const i=+b.dataset.i;
+    $$('.opts button',el).forEach((x,k)=>{x.classList.remove('ok','ng');if(k===correct)x.classList.add('ok')});
+    if(i!==correct)b.classList.add('ng');
+    $('.exp',el).innerHTML=(i===correct?'⭕ 正解！ ':'❌ 残念。 ')+exp;
+  });
+}
+const SYMS=[
+  {k:'term',name:'端子',desc:'流れ図の始まりと終わり',label:'はじめ'},
+  {k:'io',name:'データ',desc:'データの入力・出力',label:'a を入力'},
+  {k:'proc',name:'処理',desc:'計算や代入などの処理',label:'a + 1 → a'},
+  {k:'dia',name:'判断',desc:'条件によって道が分かれる',label:'a > 10'},
+  {k:'ls',name:'ループ始端',desc:'くり返しの始まり（条件を書く）',label:'ループ\ni ≠ 0 の間'},
+  {k:'le',name:'ループ終端',desc:'くり返しの終わり（始端へもどる）',label:'ループ'},
+  {k:'line',name:'線',desc:'データや処理の流れ（上から下）',label:''},
+  {k:'prep',name:'準備',desc:'初期値の設定',label:'0 → 合計'}
+];
+function symSVG(s){
+  if(s.k==='line')return `<svg class="fc" viewBox="0 0 180 56" width="180"><line class="ln" x1="90" y1="4" x2="90" y2="52"/></svg>`;
+  return `<svg class="fc" viewBox="0 0 180 56" width="180">${shapeSVG(s.k,90,28,s.label,'')}</svg>`;
+}
+function makeSymTable(){
+  let h='<tr><th>記号</th><th>名前</th><th>意味</th><th>記号</th><th>名前</th><th>意味</th></tr>';
+  for(let i=0;i<SYMS.length;i+=2){
+    h+='<tr>'+[SYMS[i],SYMS[i+1]].map(s=>`<td>${symSVG(s)}</td><td><b>${s.name}</b></td><td>${s.desc}</td>`).join('')+'</tr>';
+  }
+  $('#symTable').innerHTML=h;
+}
+function makeSymQuiz(el){
+  let order=shuffle(SYMS),i=0,score=0;
+  function q(){
+    if(i>=order.length){el.innerHTML=`<div class="mcq"><b>${score} / ${order.length} 問正解！</b> <button class="btn primary" id="sqAgain">もう一度</button></div>`;
+      $('#sqAgain',el).onclick=()=>{order=shuffle(SYMS);i=0;score=0;q()};return;}
+    const s=order[i];const opts=shuffle(SYMS.map(x=>x.name));
+    el.innerHTML=`<div class="mcq"><div class="q">第${i+1}問　この記号の名前は？</div>${symSVG({...s,label:''})}
+      <div class="opts">${opts.map(o=>`<button>${o}</button>`).join('')}</div><div class="exp"></div></div>`;
+    $$('.opts button',el).forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s.name;if(ok)score++;
+      $$('.opts button',el).forEach(x=>{x.disabled=true;if(x.textContent===s.name)x.classList.add('ok')});
+      if(!ok)b.classList.add('ng');
+      $('.exp',el).innerHTML=(ok?'⭕ 正解！':'❌ 正解は「'+s.name+'」')+`　${s.desc}。 <button class="btn primary">次へ</button>`;
+      $('.exp button',el).onclick=()=>{i++;q()};
+    });
+  }
+  q();
+}
+function makeMachine(el){
+  const vars=['a','b','c'];let s={},log=[];
+  const ops=[
+    ['5 → a',s=>{s.a=5;return 'a'}],
+    ['3 → b',s=>{s.b=3;return 'b'}],
+    ['a + b → c',s=>{if(s.a===undefined||s.b===undefined)return null;s.c=s.a+s.b;return 'c'}],
+    ['a × 2 → a',s=>{if(s.a===undefined)return null;s.a=s.a*2;return 'a'}],
+    ['c − 1 → c',s=>{if(s.c===undefined)return null;s.c=s.c-1;return 'c'}],
+    ['b → a',s=>{if(s.b===undefined)return null;s.a=s.b;return 'a'}]
+  ];
+  function draw(t){
+    el.innerHTML=`<div class="ops">${ops.map((o,i)=>`<button class="btn" data-i="${i}">${o[0]}</button>`).join('')} <button class="btn" data-r="1">🔄 リセット</button></div>
+    <div class="boxes" style="margin:14px 0">${vars.map(v=>`<div class="vbox"><div class="v ${v===t?'flash':''}">${fmt(s[v])}</div><div class="k">${v}</div></div>`).join('')}</div>
+    <div class="msg" style="min-height:1.6em">${t===null?'⚠️ まだ空の箱があるので計算できません。先に値を入れよう。':''}</div>
+    <div class="log">${log.length?`<table class="trace"><tr><th>回</th><th>実行した代入</th>${vars.map(v=>`<th>${v}</th>`).join('')}</tr>${log.map((r,i)=>`<tr><td class="sn">${i+1}</td><td>${r.op}</td>${vars.map(v=>`<td class="${v===r.t?'hl':''}">${fmt(r.s[v])}</td>`).join('')}</tr>`).join('')}</table>`:'<span class="legend">（ボタンを押すと、ここに記録が残ります）</span>'}</div>`;
+    const lg=$('.log',el);lg.scrollTop=lg.scrollHeight;
+  }
+  el.addEventListener('click',e=>{
+    const b=e.target;
+    if(b.dataset.r){s={};log=[];draw();return}
+    if(b.dataset.i===undefined)return;
+    const o=ops[+b.dataset.i];const t=o[1](s);
+    if(t!==null)log.push({op:o[0],t,s:{...s}});
+    draw(t);
+  });
+  draw();
+}
+const TERMS=[
+  ['問題を解決するための具体的な処理手順や計算方法','アルゴリズム'],
+  ['コンピュータに特定の作業をさせるための命令を記述したもの','プログラム'],
+  ['コンピュータに命令を伝えるための言語','プログラム言語'],
+  ['プログラム言語でプログラムを記述すること','プログラミング'],
+  ['決められた記号を線で結び、処理の流れを図で表したもの','流れ図'],
+  ['値を入れておく箱。中身は何度でも入れかえられる','変数'],
+  ['値を入れておく箱。一度決めたら変えられない','定数'],
+  ['変数に値を入れること','代入'],
+  ['アルゴリズムの流れにそって順番に実行し、変数の値の変化などを確かめること','トレース'],
+  ['トレースの結果（各変数の値の変化）をまとめた表','トレース表'],
+  ['上から順番に処理を実行する構造','順次構造'],
+  ['条件によって異なる処理を実行する構造','選択構造'],
+  ['特定の処理を繰り返し実行する構造','繰り返し構造'],
+  ['最大を入れる変数に、最初に小さい値を入れておく作業','初期化'],
+  ['プログラムの誤りを見つけて直す作業','デバッグ']
+];
+function makeTermQuiz(el){
+  let order=shuffle(TERMS),i=0,score=0;
+  function q(){
+    if(i>=order.length){el.innerHTML=`<div class="mcq"><b>${score} / ${order.length} 問正解！</b> ${score===order.length?'🎉 完ぺきです！':''} <button class="btn primary">もう一度</button></div>`;
+      $('button',el).onclick=()=>{order=shuffle(TERMS);i=0;score=0;q()};return;}
+    const [d,a]=order[i];
+    const opts=shuffle([a,...shuffle(TERMS.map(t=>t[1]).filter(x=>x!==a)).slice(0,3)]);
+    el.innerHTML=`<div class="mcq"><div class="legend">第${i+1}問 / ${order.length}　（正解 ${score}）</div><div class="q">${esc(d)}</div>
+      <div class="opts">${opts.map(o=>`<button>${o}</button>`).join('')}</div><div class="exp"></div></div>`;
+    $$('.opts button',el).forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===a;if(ok)score++;
+      $$('.opts button',el).forEach(x=>{x.disabled=true;if(x.textContent===a)x.classList.add('ok')});
+      if(!ok)b.classList.add('ng');
+      $('.exp',el).innerHTML=(ok?'⭕ 正解！':'❌ 正解は「'+a+'」')+' <button class="btn primary">次へ</button>';
+      $('.exp button',el).onclick=()=>{i++;q()};
+    });
+  }
+  q();
+}
+
+/* ============================================================
+   画面・ナビゲーション
+   ============================================================ */
+const chapters=$$('section.ch');
+let done=store.get('done',{});
+function buildNav(cur){
+  const nav=$('#nav');let h='';
+  chapters.forEach(c=>{
+    const t=c.dataset.teacher;
+    if(t)h+=`<div class="sep">先生用</div>`;
+    h+=`<button class="${c.id===cur?'cur':''}" data-go="${c.id}"><span class="no">${c.dataset.no}</span>${c.dataset.title}${done[c.id]?'<span class="done">✓</span>':''}</button>`;
+  });
+  nav.innerHTML=h;
+}
+function show(id){
+  if(!$('#'+id))id='ch-home';
+  chapters.forEach(c=>c.classList.toggle('cur',c.id===id));
+  buildNav(id);store.set('cur',id);window.scrollTo(0,0);
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+// 各章の下に「終えた／次へ」
+chapters.forEach((c,i)=>{
+  const bar=document.createElement('div');bar.className='nextbar';
+  const prev=chapters[i-1],next=chapters[i+1]&&!chapters[i+1].dataset.teacher?chapters[i+1]:null;
+  bar.innerHTML=`<div>${prev?`<button class="btn" data-go="${prev.id}">◀ ${prev.dataset.title}</button>`:''}</div>
+    <div>${c.dataset.teacher||c.id==='ch-home'?'':`<button class="btn" data-done="${c.id}">✓ この章を終えた</button>`}
+    ${next?`<button class="btn primary" data-go="${next.id}">次へ：${next.dataset.title} ▶</button>`:''}</div>`;
+  c.appendChild(bar);
+  bar.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.done){done[b.dataset.done]=!done[b.dataset.done];store.set('done',done);buildNav(c.id);updDone()}
+    if(b.dataset.go)show(b.dataset.go);
+  });
+});
+function updDone(){$$('[data-done]').forEach(b=>b.textContent=done[b.dataset.done]?'✓ 終えた（取り消す）':'✓ この章を終えた')}
+// 先生モード・文字サイズ
+function setBig(on){document.body.classList.toggle('big',on);$('#btnBig').classList.toggle('on',on);store.set('big',on)}
+$('#btnBig').onclick=()=>setBig(!document.body.classList.contains('big'));
+function tHash(t){let h=5381;for(const c of t)h=((h*33)^c.charCodeAt(0))>>>0;return h}
+function tUnlock(){$('#tLock').classList.add('hidden');$('#tGuide').classList.remove('hidden');try{sessionStorage.setItem('algoKyozai.t','1')}catch(e){}}
+$('#tOpen').onclick=()=>{if(tHash($('#tPass').value.trim())===3625899201)tUnlock();else{$('#tErr').textContent='パスワードがちがいます。';$('#tPass').value=''}};
+$('#tPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('#tOpen').click()});
+try{if(sessionStorage.getItem('algoKyozai.t')==='1')tUnlock()}catch(e){}
+$('#btnShowAns').onclick=()=>{const b=$('#ansBox');b.classList.toggle('hidden');$('#btnShowAns').textContent=b.classList.contains('hidden')?'解答を表示する':'解答をかくす'};
+
+/* ============================================================
+   初期化
+   ============================================================ */
+makeOrder($('#orderGame'),[
+  'にんじん・じゃがいも・玉ねぎ・肉を切る',
+  '鍋に油をひいて、肉と野菜を炒める',
+  '水を入れて煮込む',
+  '火を止めて、ルウを入れて溶かす',
+  'もう一度弱火で煮込む',
+  'ご飯にかけて完成'
+]);
+makeMCQ($('#mcqAmb'),'「水を適量入れる」を、誰がやっても同じになる書き方にすると？',
+  ['水を多めに入れる','水を 600mL 入れる','水をちょうどよく入れる'],1,
+  '量を数字で決めると、誰がやっても同じ結果になります。「多め」「ちょうどよく」は人によって変わってしまいます。');
+makeSymTable();
+makeSymQuiz($('#symQuiz'));
+makeTermQuiz($('#termQuiz'));
+makeMachine($('#machine'));
+(()=>{const box=$('#varQuiz');
+  const qs=[
+    ['x に 5 が入っているとき、「x + 3 → x」を実行すると x は？',['3','5','8'],2,'左側の x + 3 = 8 を計算して、x に入れ直します（前の 5 は消える）。'],
+    ['a に 2、b に 7 が入っているとき、「b → a」を実行すると？',['a は 2、b は 7','a は 7、b は 7','a は 7、b は 空'],1,'矢印の先（a）に b の値 7 を入れます。b はコピーされるだけなので 7 のまま。'],
+    ['「i − 1 → i」の意味として正しいものは？',['i と i − 1 は等しい','i を 1 減らす','i から 1 を取り出して捨てる'],1,'いまの i から 1 を引いた答えを、i に入れ直す＝ i を1減らす、という意味です。']
+  ];
+  qs.forEach(q=>{const d=document.createElement('div');box.appendChild(d);makeMCQ(d,...q)});
+})();
+makeMCQ($('#mcqSeq'),'練習1の流れ図で a に 5、b に 8 を入力すると、出力される z は？',['18','23','26'],1,
+  'x = 5 × 2 = 10、y = 8 + 5 = 13、z = 10 + 13 = 23。');
+makeMCQ($('#mcqCurry'),'④のカレーの流れ図で、辛さに 3 を入力すると、表示されるルウは？',['辛口','甘口','何も表示されない'],0,
+  '⑥の条件は「辛さ ≧ 3」。3 ≧ 3 は満たす（YES）ので⑦へ進み、辛口になります。');
+makeMCQ($('#mcqSel'),'例題の流れ図で f に 10 が入っているとき、実行されるのは？',['② 100 → g','③ 50 → h','②と③の両方'],1,
+  '「10 > 10」は満たさない（NO）ので③へ進みます。通らなかった②は実行しません。');
+makeMCQ($('#mcqInit'),'合計を求める流れ図で、①の「0 → 合計」（初期化）を忘れると、どうなる？',
+  ['問題なく正しく合計できる','最初の「合計 + データ」で、合計が空なので計算できない','999 も合計に足されてしまう'],1,
+  '最初に箱を空のまま足し算はできません。必ず最初に 0 を入れておく（初期化）のが大事です。');
+$$('[data-sim]').forEach(makeSim);
+$$('[data-prac]').forEach(makePrac);
+makeInitExp($('#initExp'));
+setBig(store.get('big',false));
+show(store.get('cur','ch-home'));
+updDone();
+</script>
+</body>
+</html>
